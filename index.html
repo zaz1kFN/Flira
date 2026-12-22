@@ -251,7 +251,7 @@ phWin=function(){
 };
 window.fliraSavePhone=async function(){
  const value=String($('#phv')?.value||'').trim();
- if(value && !/^\\+?[0-9()\\s.-]{5,24}$/.test(value)){const e=$('#pherr');if(e)e.textContent='Проверь номер телефона';return}
+ if(value && !/^\+?[0-9()\s.-]{5,24}$/.test(value)){const e=$('#pherr');if(e)e.textContent='Проверь номер телефона';return}
  try{await fliraSavePrivateProfile({phone_number:value||null});accRe()}catch(e){const x=$('#pherr');if(x)x.textContent=e.message||'Не удалось сохранить номер'}
 };
 window.fliraDeletePhone=async function(){try{await fliraSavePrivateProfile({phone_number:null});accRe()}catch(e){toast(e.message)}};
