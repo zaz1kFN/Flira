@@ -17,17 +17,6 @@
 .flira-folder-empty{padding:34px 22px;text-align:center;color:var(--mu);font-size:13px}
 @media(max-width:700px){#side{width:100%;border-right:0}#app.open #side{display:none}#list .row{min-height:66px}}
 
-</style><style id="flira-telegram-desktop-scale">
-@media (min-width: 761px) {
-  html,body { width:100%; height:100%; overflow:hidden; }
-  #app { zoom:1.1; width:90.9091vw; height:90.9091vh; }
-  #side { width:380px; max-width:36vw; }
-  #sh { min-height:66px; padding:14px 16px 8px; }
-  #sh .ttl { font-size:24px; }
-  #sr .srp { min-height:44px; }
-  #list .row { min-height:72px; }
-}
-@media (max-width:760px) { #app { zoom:1; width:100vw; height:100vh; } }
 </style></head><body>
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d2733"><title>flira</title>
 <style>
@@ -223,64 +212,7 @@ case 'off':alog('Admin mode disabled');A.on=0;sv();return 'Admin mode is off. Cl
 case '':return '';
 default:return 'Unknown command. Type help.'
 }}
-function adm_win(q){let w=null;try{w=window.open('','flira_admin_console','width=640,height=480')}catch(e){w=null}if(!w)return q?null:adm_inline();w.document.write(`<!doctype html><html><head><meta charset=utf-8><title>flira Admin Console</title><style>@keyframes cin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}body{animation:cin .5s ease-out both;margin:0;background:#0e1621;color:#e8ecf0;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;height:100vh}#out{flex:1;overflow:auto;padding:12px;white-space:pre-wrap}#row{display:flex;align-items:center;border-top:1px solid #1d2733}#row span{padding:10px 12px;color:#6ab3f3}input{flex:1;background:none;border:0;color:#fff;font:inherit;padding:10px 12px 10px 0;outline:0}</style></head><body><div id=out>flira admin console. Type help and press Enter.</div><div id=row><span>&gt;</span><input id=c autofocus autocomplete=off></div><script>var o=window.opener;var out=document.getElementById('out');var inp=document.getElementById('c');var hist=[],hi=0;function run(){var l=inp.value;if(!l.trim())return;if(l.trim()=='cls'){out.textContent='';inp.value='';return}hist.push(l);hi=hist.length;out.textContent+='\\n> '+l;inp.value='';var r;try{r=o&&!o.closed?o.adCmd(l):'Main window is closed. Reopen Admin Panel from Settings.'}catch(e){r='Error: '+e.message}out.textContent+='\\n'+r;out.scrollTop=out.scrollHeight}inp.addEventListener('keydown',function(e){if(e.key==='Enter')run();if(e.key==='ArrowUp'&&hist.length){hi=Math.max(0,hi-1);inp.value=hist[hi];e.preventDefault()}if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||'';e.preventDefault()}});<\/script>
-
-<script id="flira-cloud-persistence-fixes">
-async function fliraLoadPrivateProfile(){
- if(!S.user?.id)return;
- const {data,error}=await fliraSB.from('flira_user_private').select('phone_number,birth_date').eq('user_id',S.user.id).maybeSingle();
- if(error){console.warn('Private profile load:',error.message);return}
- if(data){S.user.ph=data.phone_number||'';S.user.bd=data.birth_date||'';sv()}
-}
-async function fliraSavePrivateProfile(fields){
- if(!S.user?.id)throw new Error('Сначала войди в аккаунт');
- const row={user_id:S.user.id,phone_number:S.user.ph||null,birth_date:S.user.bd||null,...fields,updated_at:new Date().toISOString()};
- const {error}=await fliraSB.from('flira_user_private').upsert(row,{onConflict:'user_id'});
- if(error)throw error;
- if(Object.hasOwn(fields,'phone_number'))S.user.ph=fields.phone_number||'';
- if(Object.hasOwn(fields,'birth_date'))S.user.bd=fields.birth_date||'';
- sv();
-}
-const _fliraLoadOwnedGiftsPersist=fliraLoadOwnedGifts;
-fliraLoadOwnedGifts=async function(){
- await _fliraLoadOwnedGiftsPersist();
- await fliraLoadPrivateProfile();
-};
-phWin=function(){
- md(`<h3>Номер телефона</h3><input id=phv type=tel placeholder="+0 000 000 00 00" value="${esc(S.user.ph||'')}"><div class=pv style="padding:0 6px;white-space:normal">Номер сохранится в защищённом профиле и будет доступен после входа с другого устройства.</div><button class=pri onclick="fliraSavePhone()">Сохранить</button>${S.user.ph?`<button class=ci onclick="fliraDeletePhone()">Удалить номер</button>`:''}<div id=pherr class=er></div>`,380)
-};
-window.fliraSavePhone=async function(){
- const value=String($('#phv')?.value||'').trim();
- if(value && !/^\+?[0-9()\s.-]{5,24}$/.test(value)){const e=$('#pherr');if(e)e.textContent='Проверь номер телефона';return}
- try{await fliraSavePrivateProfile({phone_number:value||null});accRe()}catch(e){const x=$('#pherr');if(x)x.textContent=e.message||'Не удалось сохранить номер'}
-};
-window.fliraDeletePhone=async function(){try{await fliraSavePrivateProfile({phone_number:null});accRe()}catch(e){toast(e.message)}};
-bdWin=function(){
- md(`<h3>День рождения</h3><input id=bdv type=date value="${esc(S.user.bd||'')}"><button class=pri onclick="fliraSaveBirthday()">Сохранить</button>${S.user.bd?`<button class=ci onclick="fliraDeleteBirthday()">Удалить</button>`:''}<div id=bderr class=er></div>`,380)
-};
-window.fliraSaveBirthday=async function(){
- const value=String($('#bdv')?.value||'');
- if(value && (!/^\\d{4}-\\d{2}-\\d{2}$/.test(value)||new Date(value+'T00:00:00')>new Date())){const e=$('#bderr');if(e)e.textContent='Укажи корректную дату';return}
- try{await fliraSavePrivateProfile({birth_date:value||null});accRe()}catch(e){const x=$('#bderr');if(x)x.textContent=e.message||'Не удалось сохранить дату'}
-};
-window.fliraDeleteBirthday=async function(){try{await fliraSavePrivateProfile({birth_date:null});accRe()}catch(e){toast(e.message)}};
-sg=async function(i,to,cu){
- const g=GF[i];if(!g)return;
- if(to!=='me'){toast('Отправка подарков в облачные чаты пока подключается. Покупка в свой профиль работает.');return}
- cu=cu||'stars';
- const button=document.querySelectorAll('.ov .md button[onclick*="sg('+i+',"]');
- button.forEach(b=>{b.disabled=true;b.style.opacity='.6'});
- try{
-  const result=await fliraApi('flira-gifts',{gift_name:g[1],currency:cu});
-  await fliraRefreshWallet();
-  await _fliraLoadOwnedGiftsPersist();
-  S.tx=S.tx||[];S.tx.push({a:cu==='stars'?-result.amount:0,txt:'Подарок «'+g[1]+'» · #'+result.serial_number,ts:Date.now()});
-  sv();cl();ptab=2;rl();
-  toast('Подарок куплен · #'+result.serial_number);
- }catch(e){button.forEach(b=>{b.disabled=false;b.style.opacity='1'});toast(e.message||'Не удалось купить подарок')}
-};
-(async()=>{try{await fliraLoadPrivateProfile()}catch(e){console.warn(e)}})();
-</script></body></html>`);w.document.close()}
+function adm_win(q){let w=null;try{w=window.open('','flira_admin_console','width=640,height=480')}catch(e){w=null}if(!w)return q?null:adm_inline();w.document.write(`<!doctype html><html><head><meta charset=utf-8><title>flira Admin Console</title><style>@keyframes cin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}body{animation:cin .5s ease-out both;margin:0;background:#0e1621;color:#e8ecf0;font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;display:flex;flex-direction:column;height:100vh}#out{flex:1;overflow:auto;padding:12px;white-space:pre-wrap}#row{display:flex;align-items:center;border-top:1px solid #1d2733}#row span{padding:10px 12px;color:#6ab3f3}input{flex:1;background:none;border:0;color:#fff;font:inherit;padding:10px 12px 10px 0;outline:0}</style></head><body><div id=out>flira admin console. Type help and press Enter.</div><div id=row><span>&gt;</span><input id=c autofocus autocomplete=off></div><script>var o=window.opener;var out=document.getElementById('out');var inp=document.getElementById('c');var hist=[],hi=0;function run(){var l=inp.value;if(!l.trim())return;if(l.trim()=='cls'){out.textContent='';inp.value='';return}hist.push(l);hi=hist.length;out.textContent+='\\n> '+l;inp.value='';var r;try{r=o&&!o.closed?o.adCmd(l):'Main window is closed. Reopen Admin Panel from Settings.'}catch(e){r='Error: '+e.message}out.textContent+='\\n'+r;out.scrollTop=out.scrollHeight}inp.addEventListener('keydown',function(e){if(e.key==='Enter')run();if(e.key==='ArrowUp'&&hist.length){hi=Math.max(0,hi-1);inp.value=hist[hi];e.preventDefault()}if(e.key==='ArrowDown'){hi=Math.min(hist.length,hi+1);inp.value=hist[hi]||'';e.preventDefault()}});<\/script></body></html>`);w.document.close()}
 let GRD=false;
 function greetIn(){if(GRD||!S.user||(S.pin&&!unl))return;GRD=true;let b=S.chats.find(c=>c.id=='flirabot');if(!b){b={id:'flirabot',n:'flira Bot',bot:1,u:0,ms:[]};S.chats.unshift(b)}b.ms.push({id:id_(),f:'t',t:'t',ts:Date.now(),x:'Welcome to flira, '+S.user.n+'! 👋 Good to see you.'});b.u=(b.u||0)+1;sv();rl()}
 function boot(){ld();setTimeout(greetIn,250);document.documentElement.dataset.t=S.theme;$('#sri').innerHTML=ic('search',22);$('#cam').innerHTML=ic('cam',20);$('#fab').innerHTML=ic('addc',26);$('#lgo').innerHTML=ic('plane',52);$('#rav').innerHTML=ic('image',44);if(!S.user){$('#reg').style.display='flex';return}if(!S.user.role){S.user.role='creator';sv()}if(S.pin&&!unl){lock();return}$('#reg').style.display=$('#lock').style.display='none';rl();rm()}
@@ -485,15 +417,7 @@ function conDo(id){const k=S.chats.find(c=>c.id==id);cl();if(k)snd({t:'c',n:k.n,
 /* --- pinned messages --- */
 const _mcx=mcx;mcx=function(e,id){_mcx(e,id);const c=C(),x=c&&c.ms.find(z=>z.id==id);if(!x)return;const pinned=(c.pins||[]).includes(id);$('#cx').insertAdjacentHTML('beforeend',ci('pin',pinned?'Unpin':'Pin',`pinMsg('${id}')`))};
 function pinMsg(id){const c=C();c.pins=c.pins||[];const i=c.pins.indexOf(id);if(i>=0)c.pins.splice(i,1);else c.pins.push(id);sv();paint();toast(i>=0?'Unpinned':'Message pinned')}
-function pbar(){
- const g=$('#msgs'),w=$('#mw'),c=C();if(!g||!w||!c)return;
- const old=$('#pb');if(old)old.remove();
- const ids=(c.pins||[]).filter(id=>c.ms.some(m=>m.id==id));c.pins=ids;
- if(!ids.length){g.style.paddingTop='';return}
- const x=c.ms.find(m=>m.id==ids[ids.length-1]);if(!x)return;
- g.style.paddingTop='62px';
- w.insertAdjacentHTML('afterbegin',`<div id="pb" style="position:absolute;top:0;left:0;right:0;z-index:3;background:var(--sd);padding:6px 12px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center;cursor:pointer" onclick="jp('${x.id}')">${ic('pin',20)}<div class="mid"><b style="color:var(--ac)">Pinned message${ids.length>1?' #'+ids.length:''}</b><div class="pv">${pr(x)}</div></div><button class="ib" onclick="event.stopPropagation();pinMsg('${x.id}')">${ic('close',20)}</button></div>`);
-}
+function pbar(){const g=$('#msgs'),w=$('#mw'),c=C();if(!g||!w||!c)return;const o=$('#pb');if(o)o.remove();const ids=(c.pins||[]).filter(i=>c.ms.some(z=>z.id==i));c.pins=ids;if(!ids.length){g.style.paddingTop='';return}const x=c.ms.find(z=>z.id==ids[ids.length-1]);g.style.paddingTop='62px';w.insertAdjacentHTML('afterbegin',`<div id=pb style="position:absolute;top:0;left:0;right:0;z-index:3;background:var(--sd);padding:6px 12px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center;cursor:pointer" onclick="jp('${x.id}')"><span style="color:var(--ac)">${ic('pin',20)}</span><div class=mid><b style="color:var(--ac)">Pinned message${ids.length>1?' #'+ids.length:''}</b><div class=pv>${pr(x)}</div></div><button class=ib onclick="event.stopPropagation();pinMsg('${x.id}')">${ic('close',20)}</button></div>`)}
 const _paint=paint;paint=function(mid){_paint(mid);pbar()};
 
 /* --- channels --- */
