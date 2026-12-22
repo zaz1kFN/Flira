@@ -17,7 +17,18 @@
 .flira-folder-empty{padding:34px 22px;text-align:center;color:var(--mu);font-size:13px}
 @media(max-width:700px){#side{width:100%;border-right:0}#app.open #side{display:none}#list .row{min-height:66px}}
 
-</style></head><body>
+</style><style id="flira-final-desktop-ratio">
+@media screen and (min-width: 701px) {
+  html, body { width:100%; height:100%; overflow:hidden; }
+  #app { display:flex !important; width:100% !important; height:100vh !important; }
+  #app > #side { box-sizing:border-box !important; width:25% !important; min-width:0 !important; max-width:none !important; flex:0 0 25% !important; }
+  #app > #main { box-sizing:border-box !important; width:75% !important; min-width:0 !important; max-width:none !important; flex:1 1 75% !important; }
+}
+@media screen and (max-width:700px) {
+  #app > #side { width:100% !important; flex:0 0 100% !important; }
+}
+</style>
+</head><body>
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d2733"><title>flira</title>
 <style>
 :root{--bg:#0e1621;--sd:#1d2733;--hv:#26323f;--sel:#2b5278;--in:#233140;--out:#2b5278;--tx:#fff;--mu:#74808c;--ac:#6ab3f3;--bd:#2399f0;--ln:#10171f;--inp:#2d3542;--otm:#7da8d3;--nv:#202d3d;--tbc:#223241;--tbs:#2b3f57;--bgc:#3f5263;--pb:#151e27;--rb:#1d2733}
@@ -1493,14 +1504,3 @@ var fliraQuickFilter='all';
 })();
 </script>
 </body></html>
-<style id="flira-final-desktop-ratio">
-@media screen and (min-width: 701px) {
-  html, body { width:100%; height:100%; overflow:hidden; }
-  #app { display:flex !important; width:100% !important; height:100vh !important; }
-  #app > #side { box-sizing:border-box !important; width:25% !important; min-width:0 !important; max-width:none !important; flex:0 0 25% !important; }
-  #app > #main { box-sizing:border-box !important; width:75% !important; min-width:0 !important; max-width:none !important; flex:1 1 75% !important; }
-}
-@media screen and (max-width:700px) {
-  #app > #side { width:100% !important; flex:0 0 100% !important; }
-}
-</style>
