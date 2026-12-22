@@ -234,7 +234,7 @@ async function fliraLoadPrivateProfile(){
 }
 async function fliraSavePrivateProfile(fields){
  if(!S.user?.id)throw new Error('Сначала войди в аккаунт');
- const row={user_id:S.user.id,...fields,updated_at:new Date().toISOString()};
+ const row={user_id:S.user.id,phone_number:S.user.ph||null,birth_date:S.user.bd||null,...fields,updated_at:new Date().toISOString()};
  const {error}=await fliraSB.from('flira_user_private').upsert(row,{onConflict:'user_id'});
  if(error)throw error;
  if(Object.hasOwn(fields,'phone_number'))S.user.ph=fields.phone_number||'';
