@@ -485,7 +485,26 @@ function conDo(id){const k=S.chats.find(c=>c.id==id);cl();if(k)snd({t:'c',n:k.n,
 /* --- pinned messages --- */
 const _mcx=mcx;mcx=function(e,id){_mcx(e,id);const c=C(),x=c&&c.ms.find(z=>z.id==id);if(!x)return;const pinned=(c.pins||[]).includes(id);$('#cx').insertAdjacentHTML('beforeend',ci('pin',pinned?'Unpin':'Pin',`pinMsg('${id}')`))};
 function pinMsg(id){const c=C();c.pins=c.pins||[];const i=c.pins.indexOf(id);if(i>=0)c.pins.splice(i,1);else c.pins.push(id);sv();paint();toast(i>=0?'Unpinned':'Message pinned')}
-function pbar(){const g=$('#msgs'),w=$('#mw'),c=C();if(!g||!w||!c)return;const o=$('#pb');if(o)o.remove();const ids=(c.pins||[]).filter(i=>c.ms.some(z=>z.id==i));c.pins=ids;if(!ids.length){g.style.paddingTop='';return}const x=c.ms.find(z=>z.id==ids[ids.length-1]);g.style.paddingTop='62px';w.insertAdjacentHTML('afterbegin',`<div id=pb style="position:absolute;top:0;left:0;right:0;z-index:3;background:var(--sd);padding:6px 12px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center;cursor:pointer" onclick="jp('${x.id}')"><span style="color:var(--ac)">${ic('pin',20)}</span><div class=mid><b style="color:var(--ac)">Pinned message${ids.length>1?' #'+ids.length:''}</b><div class=pv>${pr(x)}</div></div><button class=ib onclick="event.stopPropagation();pinMsg('${x.id}')">${ic('close',20)}</button></div>`)}
+function pbar(){
+ const g=$('#msgs'),w=$('#mw'),c=C();
+ if(!g||!w||!c)return;
+ const old=$('#pb');if(old)old.remove();
+ const ids=(c.pins||[]).filter(id=>c.ms.some(m=>m.id==id));c.pins=ids;
+ if(!ids.length){g.style.paddingTop='';return}
+ const x=c.ms.find(m=>m.id==ids[ids.length-1]);if(!x)return;
+ g.style.paddingTop='62px';
+ const bar=document.createElement('div');bar.id='pb';
+ bar.style.cssText='position:absolute;top:0;left:0;right:0;z-index:3;background:var(--sd);padding:6px 12px;border-bottom:1px solid var(--ln);display:flex;gap:10px;align-items:center;cursor:pointer';
+ bar.addEventListener('click',()=>jp(x.id));
+ const pin=document.createElement('span');pin.style.color='var(--ac)';pin.innerHTML=ic('pin',20);
+ const mid=document.createElement('div');mid.className='mid';
+ const title=document.createElement('b');title.style.color='var(--ac)';title.textContent='Pinned message'+(ids.length>1?' #'+ids.length:'');
+ const preview=document.createElement('div');preview.className='pv';preview.innerHTML=pr(x);
+ mid.append(title,preview);
+ const close=document.createElement('button');close.className='ib';close.innerHTML=ic('close',20);
+ close.addEventListener('click',e=>{e.stopPropagation();pinMsg(x.id)});
+ bar.append(pin,mid,close);w.insertBefore(bar,w.firstChild);
+}
 const _paint=paint;paint=function(mid){_paint(mid);pbar()};
 
 /* --- channels --- */
